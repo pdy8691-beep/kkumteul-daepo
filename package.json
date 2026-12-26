@@ -1,0 +1,22 @@
+{
+  "name": "kkumteul-daepo",
+  "version": "1.0.0",
+  "description": "꿈틀대포 — 지렁이 포격 게임 (Capacitor 앱 프로젝트)",
+  "scripts": {
+    "sync": "cap sync",
+    "android": "cap open android",
+    "ios": "cap open ios",
+    "set-id": "node scripts/set-app-id.mjs"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@capacitor/android": "^8.7.2",
+    "@capacitor/core": "^8.7.2",
+    "@capacitor/ios": "^8.7.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.7.2"
+  },
+  "private": true
+}

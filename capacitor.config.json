@@ -1,0 +1,12 @@
+{
+  "appId": "com.parkdoyeon.kkumteul",
+  "appName": "꿈틀대포",
+  "webDir": "www",
+  "backgroundColor": "#1b2250",
+  "plugins": {
+    "SystemBars": {
+      "hidden": true,
+      "insetsHandling": "css"
+    }
+  }
+}

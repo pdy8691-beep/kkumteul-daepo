@@ -1,0 +1,28 @@
+{
+  "name": "꿈틀대포",
+  "short_name": "꿈틀대포",
+  "description": "지렁이 두 팀이 번갈아 대포를 쏘는 턴제 포격 게임",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#1b1d3a",
+  "theme_color": "#1b1d3a",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

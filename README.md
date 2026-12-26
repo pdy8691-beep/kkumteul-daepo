@@ -1,0 +1,104 @@
+# 꿈틀대포 — 스토어용 앱 프로젝트
+
+지렁이 두 팀이 번갈아 대포를 쏘는 턴제 포격 게임입니다. 게임 본체는 `www/index.html` 한 파일이고, 이를 Capacitor로 감싸 Android·iOS 앱으로 만듭니다.
+
+## 먼저 알아둘 것
+
+- **Android 빌드는 GitHub Actions에서 자동으로 돕니다.** `main`에 푸시하면 `.github/workflows/android-build.yml`이 디버그 APK(`app-debug.apk`)와 서명 전 릴리스 AAB(`app-release-unsigned.aab`)를 만들어 Actions 실행 화면의 아티팩트로 올립니다. iOS 빌드는 Mac이 필요해 확인하지 못했습니다. 게임 자체는 크롬에서 세로·가로 화면, 터치 조작, 컴퓨터끼리의 대전 12판(끝까지)을 오류 없이 확인했습니다. 실제 휴대폰에서는 아직 확인하지 않았습니다.
+- **앱 ID는 `com.parkdoyeon.kkumteul`입니다.** 게시한 뒤에는 바꾸지 마세요(게시 후 ID를 바꾸면 Play 스토어가 다른 앱으로 취급합니다).
+  근거: Android 개발자 문서 · https://developer.android.com/build/configure-app-module
+- **이름 "꿈틀대포"는 가제입니다.** 웹 검색 1회에서 같은 이름의 게임은 나오지 않았지만, 스토어 내 중복이나 상표 등록 여부는 확인하지 못했습니다(모릅니다).
+
+## 웹 버전 (PWA) · 개인정보처리방침
+
+- 게임: https://pdy8691-beep.github.io/kkumteul-daepo/
+- 개인정보처리방침: https://pdy8691-beep.github.io/kkumteul-daepo/privacy.html
+- `www/` 폴더를 그대로 GitHub Pages로 배포합니다(`.github/workflows/deploy-pages.yml`). `main`에 푸시할 때마다 다시 배포됩니다.
+- `www/` 구성: `index.html`(게임), `manifest.webmanifest`, `sw.js`(오프라인 캐시), `icon-192.png`·`icon-512.png`, `privacy.html`
+- 서비스 워커는 일반 브라우저의 https에서만 등록되고, Capacitor 앱 안에서는 건너뜁니다.
+
+## 폴더 구성
+
+| 경로 | 내용 |
+|---|---|
+| `www/index.html` | 게임 본체. 글꼴까지 파일 안에 들어 있어 인터넷 없이 동작 |
+| `android/` | Android Studio 프로젝트 (가로 고정, 아이콘·스플래시 적용) |
+| `ios/` | Xcode 프로젝트 (iPhone 가로 고정, 아이콘·스플래시 적용) |
+| `assets/` | 아이콘·스플래시 원본 (1024px, 2732px) |
+| `store/` | 스토어 등록용 초안: 512 아이콘, 1024×500 배너, 1920×1080 스크린샷 4장 |
+| `licenses/` | 글꼴 라이선스 전문 |
+| `scripts/set-app-id.mjs` | 앱 ID 일괄 변경 |
+| `capacitor.config.json` | 앱 이름·ID, 시스템 바 숨김 설정 |
+| `.github/workflows/` | GitHub Pages 배포(`deploy-pages.yml`), Android APK/AAB 빌드(`android-build.yml`) |
+
+## 버전 (프로젝트 파일 기준)
+
+- Capacitor 8.7.2 (`package.json`)
+- Android: targetSdk 36 / compileSdk 36 / minSdk 24 (`android/variables.gradle`), Android Gradle Plugin 8.13.0 (`android/build.gradle`), Gradle 8.14.3 (`android/gradle/wrapper/gradle-wrapper.properties`)
+- iOS: 최소 iOS 15.0 (`ios/App/App.xcodeproj/project.pbxproj`)
+- Node.js 22 이상 필요 (`node_modules/@capacitor/cli/package.json`의 engines 항목: `>=22.0.0`)
+
+## Android 빌드 (Windows)
+
+1. 압축을 **한글이 없는 경로**에 풉니다. 예: `C:\kkumteul-daepo`
+2. 그 폴더에서 `npm install`
+3. `npm run set-id -- com.내이름.kkumteul` (앱 ID 바꾸기, 영문 소문자·숫자만)
+4. `npx cap sync android`
+5. `npx cap open android` (또는 Android Studio에서 `android` 폴더 열기)
+6. Android Studio: **Build > Generate Signed App Bundle / APK** 로 AAB 생성
+7. Play Console에 업로드
+
+버전을 올릴 때는 `android/app/build.gradle`의 `versionCode`(지금 1)와 `versionName`(지금 "1.0")을 바꿉니다.
+
+## iOS 빌드 (Mac 필요)
+
+1. `npm install` → `npx cap sync ios` → `npx cap open ios`
+2. Xcode에서 Signing 팀을 고르고 Archive → App Store Connect 업로드
+
+Xcode는 Mac App Store에서 받습니다. 근거: Apple 안내 · https://developer.apple.com/support/compare-memberships
+
+## 앱 ID 바꾸기
+
+```
+npm run set-id -- com.yourname.kkumteul
+npx cap sync
+```
+
+`capacitor.config.json`, `android/app/build.gradle`(namespace·applicationId), `strings.xml`, `MainActivity.java` 위치, iOS 번들 ID를 한 번에 바꿉니다.
+
+## 게임을 고쳤을 때
+
+`www/index.html`을 바꾼 뒤 `npx cap sync` 를 실행하면 두 플랫폼에 반영됩니다.
+
+## 스토어에 올릴 때 필요한 것 (출처 포함)
+
+| 항목 | 내용 | 출처 |
+|---|---|---|
+| Google Play 개발자 계정 | 등록비 US$25, 한 번만 냄 | https://support.google.com/googleplay/android-developer/answer/6112435 |
+| 신규 개인 계정의 테스트 요건 | 2023-11-13 이후에 만든 개인 계정은 비공개 테스트를 거쳐야 프로덕션 신청 가능. "at least 12 opted-in testers continuously for 14 days" | https://support.google.com/googleplay/android-developer/answer/14151465 |
+| 대상 API 수준 | 2026-08-31부터 새 앱은 API 36(Android 16) 이상이어야 함. 이 프로젝트는 36 | https://support.google.com/googleplay/android-developer/answer/11926878 |
+| 스토어 그래픽 | 규격은 Play Console 안내 확인. `store/` 폴더는 초안 | https://support.google.com/googleplay/android-developer/answer/9866151 |
+| Apple Developer Program | 연회비 99 USD | https://developer.apple.com/support/enrollment/ |
+
+개인정보처리방침 URL, 콘텐츠 등급 설문, 데이터 보안 양식 등 Play Console·App Store Connect가 요구하는 나머지 항목은 이 문서에서 확인하지 않았습니다. 콘솔 화면의 안내를 따르세요.
+
+## 앱이 하는 일 (등록 양식 작성 참고)
+
+- 게임 코드(`www/index.html`)는 외부 서버로 아무것도 보내지 않습니다. 네트워크 요청, 광고, 결제, 로그인 코드가 없습니다.
+- 기기 안(localStorage)에 게임 방식·난이도·팀 인원·소리 설정만 저장합니다.
+- `AndroidManifest.xml`의 INTERNET 권한은 Capacitor 기본 템플릿에 들어 있는 것입니다.
+- 효과음은 코드로 합성하며 음원 파일이 없습니다. 그림도 전부 코드로 그립니다.
+
+## 글꼴 라이선스
+
+- Bagel Fat One — SIL Open Font License 1.1 (`licenses/BagelFatOne-OFL.txt`)
+- Jua — SIL Open Font License 1.1 (`licenses/Jua-OFL.txt`)
+
+두 글꼴은 게임에 쓰인 글자만 잘라 `www/index.html` 안에 넣었습니다. 게임에 새 글자를 추가하면 그 글자는 기기 기본 글꼴로 보입니다.
+
+## 게임 규칙 요약
+
+- 혼자 하기(컴퓨터와 대결, 난이도 3단계) / 둘이 하기(한 기기로 번갈아), 팀당 2~4마리
+- 한 턴 40초, 한 발. 화면을 끌어 각도 조절, 파워 막대(−/+)로 사거리 조절, 화살표 버튼으로 이동, 점프
+- 무기: 대포(무제한), 수류탄(무제한, 3초 뒤 폭발), 분열탄 2발, 드릴탄 2발, 왕대포 1발
+- 바람이 포탄을 밀고, 지형이 부서지며, 물에 빠지면 탈락. 24턴이 지나면 매 턴 물이 차오릅니다

@@ -22,6 +22,9 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<!-- iOS AdMob 앱 ID 자리입니다. 아직 iOS 앱을 등록하지 않아 Google 공식 테스트 ID를 유지합니다.
+	     Android 앱 ID(ca-app-pub-9965645151469914~6985601668)를 여기에 넣지 마세요.
+	     Apple 등록 후 AdMob에서 iOS 앱을 따로 만들어 발급받은 ID로 바꿉니다. -->
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-3940256099942544~3347511713</string>
 	<key>LSRequiresIPhoneOS</key>

@@ -1,11 +1,6 @@
-# 꿈틀대포 app-ads.txt
-#
-# 지금은 Google AdMob 공식 테스트 ID로만 연동해 둔 단계라 아래 게시자 줄은 주석(비활성) 상태입니다.
-# 실제 수익을 받기 시작할 때:
-#   1) AdMob 콘솔 > 앱 > app-ads.txt 에서 내 게시자 ID(pub-숫자 16자리)를 확인합니다.
-#   2) 아래 "pub-XXXXXXXXXXXXXXXX" 를 내 게시자 ID로 바꾸고 맨 앞의 # 을 지웁니다.
-#   3) 이 파일은 https://pdy8691-beep.github.io/kkumteul-daepo/app-ads.txt 로 공개됩니다.
-#   4) AdMob 앱 설정에서 앱 스토어를 Google Play로, 개발자 웹사이트를
-#      https://pdy8691-beep.github.io/kkumteul-daepo/ 로 지정하면 AdMob가 이 파일을 확인합니다.
-#
-#google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+# 꿈틀대포(Wiggle Cannon) app-ads.txt
+# 게시자 ID: pub-9965645151469914 (AdMob > 설정 > 계정 정보, 2026-12-26 확인)
+# 이 파일은 https://pdy8691-beep.github.io/kkumteul-daepo/app-ads.txt 로 공개됩니다.
+# AdMob 앱 설정에서 개발자 웹사이트를 https://pdy8691-beep.github.io/kkumteul-daepo/ 로 지정하면
+# AdMob가 이 파일을 확인합니다. (지급/결제 설정을 마치고 앱 설정 편집이 열리면 지정하세요.)
+google.com, pub-9965645151469914, DIRECT, f08c47fec0942fa0

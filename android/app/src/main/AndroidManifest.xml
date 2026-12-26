@@ -22,11 +22,12 @@
             </intent-filter>
         </activity>
 
-        <!-- Google AdMob 앱 ID. 지금은 Google 공식 테스트 ID입니다.
-             실제 ID로 바꿀 때는 www/admob-config.js 의 APP_ID 도 함께 바꾸세요. -->
+        <!-- Google AdMob 앱 ID — Wiggle Cannon(Android) 실제 ID (2026-12-26 발급).
+             www/admob-config.js 의 APP_ID 와 같은 값입니다.
+             테스트 여부는 www/admob-config.js 의 IS_TESTING 으로만 조정합니다. -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713" />
+            android:value="ca-app-pub-9965645151469914~6985601668" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

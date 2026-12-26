@@ -70,27 +70,28 @@ npx cap sync
 
 ## 게임을 고쳤을 때
 
-`www/index.html`을 바꾼 뒤 `npx cap sync` 를 실행하면 두 플랫폼에 반영됩니다. PWA 캐시는 `www/sw.js`의 `CACHE` 이름(`kkumteul-daepo-v3`)을 올립니다.
+`www/index.html`을 바꾼 뒤 `npx cap sync` 를 실행하면 두 플랫폼에 반영됩니다. PWA 캐시는 `www/sw.js`의 `CACHE` 이름(`kkumteul-daepo-v4`)을 올립니다.
 
 ## 광고 (Google AdMob)
 
 - 플러그인: `@capacitor-community/admob` **8.5.1** (Capacitor 8 호환 최신 안정판, `package.json`·`package-lock.json` 반영).
-- 지금은 **Google AdMob 공식 테스트 ID**만 사용합니다(수익 없음). 실제 광고 ID로 바꿀 때 고칠 곳:
+- 2026-12-26 AdMob 콘솔(`pdy8691@gmail.com`)에서 **Wiggle Cannon(Android)** 앱과 광고 단위 2개를 만들어 실제 ID를 반영했습니다. **`IS_TESTING: true` 유지 중** — 게임을 출시 빌드로 낼 때만 `false`로 바꿉니다.
 
-| 바꿀 값 | 현재 값(공식 테스트 ID) | 바꿀 파일 |
+| 값 | 현재 값(2026-12-26 실제 ID) | 있는 곳 |
 |---|---|---|
-| 보상형 광고 단위 ID | `ca-app-pub-3940256099942544/5224354917` | `www/admob-config.js` → `REWARDED_UNIT_ID` |
-| 전면 광고 단위 ID | `ca-app-pub-3940256099942544/1033173712` | `www/admob-config.js` → `INTERSTITIAL_UNIT_ID` |
-| AdMob 앱 ID | `ca-app-pub-3940256099942544~3347511713` | `www/admob-config.js` → `APP_ID`, `android/app/src/main/AndroidManifest.xml`(`com.google.android.gms.ads.APPLICATION_ID`), `ios/App/App/Info.plist`(`GADApplicationIdentifier`) |
-| 테스트 여부 | `true` | `www/admob-config.js` → `IS_TESTING` (본인 ID로 바꿀 때 `false`) |
-| app-ads.txt 게시자 ID | 주석 처리됨 | `www/app-ads.txt` 안내 참고 |
+| 게시자 ID | `pub-9965645151469914` | `www/app-ads.txt` |
+| AdMob 앱 ID (Android, `Wiggle Cannon`) | `ca-app-pub-9965645151469914~6985601668` | `www/admob-config.js` → `APP_ID`, `android/app/src/main/AndroidManifest.xml`(`com.google.android.gms.ads.APPLICATION_ID`) |
+| 보상형 광고 단위 (`wiggle-cannon-rewarded-mega`, 리워드 `mega` ×1) | `ca-app-pub-9965645151469914/7277566503` | `www/admob-config.js` → `REWARDED_UNIT_ID` |
+| 전면 광고 단위 (`wiggle-cannon-interstitial`) | `ca-app-pub-9965645151469914/9094403026` | `www/admob-config.js` → `INTERSTITIAL_UNIT_ID` |
+| 테스트 여부 | `true` | `www/admob-config.js` → `IS_TESTING` (출시 빌드에서만 `false`) |
+| iOS 앱 ID | 미발급 — Google 공식 테스트 ID 유지 | `ios/App/App/Info.plist`(`GADApplicationIdentifier`). Android 앱 ID를 넣지 말 것. Apple 등록 후 AdMob에서 iOS 앱을 따로 만듭니다. |
 
 - **동작**: 실제 광고는 Capacitor 앱 안에서만 나옵니다. 웹/PWA에서는 같은 순서를 "테스트 광고 · 웹 미리보기" 화면으로만 보여 줍니다.
   - 보상형: 무기 바 끝의 **"광고 +1"**(영어로는 **"Ad +1"**) 버튼 → 광고를 끝까지 보면 현재 차례인 팀의 **왕대포 +1발** (`S.teams[cur].ammo.mega`). 중간에 닫으면 보상 없음. 버튼 이름은 첫 화면의 언어 전환(한국어/English)을 바로 따라갑니다.
   - 전면: 결과 화면에서 **"다음 스테이지"("Next stage") / "한 판 더"("Play again") / "처음 화면으로"("Quit to title")** → 광고 1회 뒤 전환. 광고를 못 불러오거나 실패해도 게임은 바로 전환됩니다(준비 6초 제한, 닫힘 이벤트가 없으면 3초 뒤 전환, 최후 45초 안전장치).
 - 앱 코드는 `www/index.html`의 `Ads` 블록 하나이고, 웹뷰에서는 `window.Capacitor.nativePromise('AdMob', …)` 로 네이티브 플러그인을 부릅니다(별도 번들러 없음).
-- `www/app-ads.txt`는 https://pdy8691-beep.github.io/kkumteul-daepo/app-ads.txt 로 공개됩니다.
-- iOS 빌드는 확인하지 못했습니다. `Info.plist`의 `GADApplicationIdentifier`만 넣어 두었습니다.
+- `www/app-ads.txt`는 https://pdy8691-beep.github.io/kkumteul-daepo/app-ads.txt 로 공개됩니다. AdMob 지급(결제) 정보를 채워 앱 설정 편집이 열리면, 앱 설정의 개발자 웹사이트에 https://pdy8691-beep.github.io/kkumteul-daepo/ 를 지정합니다(AdMob는 개발자 웹사이트 도메인 루트의 app-ads.txt를 확인합니다).
+- iOS 빌드는 확인하지 못했습니다. `Info.plist`의 `GADApplicationIdentifier`는 아직 Google 테스트 ID입니다.
 
 ## 스토어에 올릴 때 필요한 것 (출처 포함)
 
@@ -107,7 +108,7 @@ npx cap sync
 ## 앱이 하는 일 (등록 양식 작성 참고)
 
 - 게임 코드(`www/index.html`)는 게임 기록을 외부 서버로 보내지 않습니다. 결제·로그인 코드는 없습니다.
-- Android 앱은 Google AdMob 광고(공식 테스트 ID)를 게재합니다. 광고 식별자(AAID)·기기 정보 등은 Google 정책에 따라 처리됩니다(`www/privacy.html` 2·4항). 웹 버전에는 실제 광고가 없습니다.
+- Android 앱은 Google AdMob 광고(실제 Android 광고 단위, 테스트 모드 `IS_TESTING: true`)를 게재합니다. 광고 식별자(AAID)·기기 정보 등은 Google 정책에 따라 처리됩니다(`www/privacy.html` 2·4항). 웹 버전에는 실제 광고가 없습니다.
 - 기기 안(localStorage)에 설정(게임 방식·난이도·팀 인원·지도·언어·효과음·배경음악, `kkumteul-opts`)과 진행 기록(스테이지 별·고른 모자, `kkumteul-prog`)만 저장합니다. 앱을 지우면 함께 사라집니다.
 - `AndroidManifest.xml`의 INTERNET 권한은 Capacitor 기본 템플릿에 들어 있던 것이고, 지금은 광고를 불러올 때 씁니다.
 - 효과음과 배경음악은 코드로 합성하며 음원 파일이 없습니다. 그림도 전부 코드로 그립니다.

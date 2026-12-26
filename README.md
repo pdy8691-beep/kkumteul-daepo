@@ -70,6 +70,26 @@ npx cap sync
 
 `www/index.html`을 바꾼 뒤 `npx cap sync` 를 실행하면 두 플랫폼에 반영됩니다.
 
+## 광고 (Google AdMob)
+
+- 플러그인: `@capacitor-community/admob` **8.5.1** (Capacitor 8 호환 최신 안정판, `package.json`·`package-lock.json` 반영).
+- 지금은 **Google AdMob 공식 테스트 ID**만 사용합니다(수익 없음). 실제 광고 ID로 바꿀 때 고칠 곳:
+
+| 바꿀 값 | 현재 값(공식 테스트 ID) | 바꿀 파일 |
+|---|---|---|
+| 보상형 광고 단위 ID | `ca-app-pub-3940256099942544/5224354917` | `www/admob-config.js` → `REWARDED_UNIT_ID` |
+| 전면 광고 단위 ID | `ca-app-pub-3940256099942544/1033173712` | `www/admob-config.js` → `INTERSTITIAL_UNIT_ID` |
+| AdMob 앱 ID | `ca-app-pub-3940256099942544~3347511713` | `www/admob-config.js` → `APP_ID`, `android/app/src/main/AndroidManifest.xml`(`com.google.android.gms.ads.APPLICATION_ID`), `ios/App/App/Info.plist`(`GADApplicationIdentifier`) |
+| 테스트 여부 | `true` | `www/admob-config.js` → `IS_TESTING` (본인 ID로 바꿀 때 `false`) |
+| app-ads.txt 게시자 ID | 주석 처리됨 | `www/app-ads.txt` 안내 참고 |
+
+- **동작**: 실제 광고는 Capacitor 앱 안에서만 나옵니다. 웹/PWA에서는 같은 순서를 "테스트 광고 · 웹 미리보기" 화면으로만 보여 줍니다.
+  - 보상형: 무기 바의 **"광고 +1"** 버튼 → 광고를 끝까지 보면 현재 차례인 팀의 **왕대포 +1발** (`S.teams[cur].ammo.mega`). 중간에 닫으면 보상 없음.
+  - 전면: 결과 화면에서 **"한 판 더" / "처음 화면으로"** → 광고 1회 뒤 전환. 광고를 못 불러오거나 실패해도 게임은 바로 전환됩니다(준비 6초 제한, 닫힘 이벤트가 없으면 3초 뒤 전환, 최후 45초 안전장치).
+- 앱 코드는 `www/index.html`의 `Ads` 블록 하나이고, 웹뷰에서는 `window.Capacitor.nativePromise('AdMob', …)` 로 네이티브 플러그인을 부릅니다(별도 번들러 없음).
+- `www/app-ads.txt`는 https://pdy8691-beep.github.io/kkumteul-daepo/app-ads.txt 로 공개됩니다.
+- iOS 빌드는 확인하지 못했습니다. `Info.plist`의 `GADApplicationIdentifier`만 넣어 두었습니다.
+
 ## 스토어에 올릴 때 필요한 것 (출처 포함)
 
 | 항목 | 내용 | 출처 |
@@ -84,9 +104,10 @@ npx cap sync
 
 ## 앱이 하는 일 (등록 양식 작성 참고)
 
-- 게임 코드(`www/index.html`)는 외부 서버로 아무것도 보내지 않습니다. 네트워크 요청, 광고, 결제, 로그인 코드가 없습니다.
+- 게임 코드(`www/index.html`)는 게임 기록을 외부 서버로 보내지 않습니다. 결제·로그인 코드는 없습니다.
+- Android 앱은 Google AdMob 광고(공식 테스트 ID)를 게재합니다. 광고 식별자(AAID)·기기 정보 등은 Google 정책에 따라 처리됩니다(`www/privacy.html` 2·4항). 웹 버전에는 실제 광고가 없습니다.
 - 기기 안(localStorage)에 게임 방식·난이도·팀 인원·소리 설정만 저장합니다.
-- `AndroidManifest.xml`의 INTERNET 권한은 Capacitor 기본 템플릿에 들어 있는 것입니다.
+- `AndroidManifest.xml`의 INTERNET 권한은 Capacitor 기본 템플릿에 들어 있던 것이고, 지금은 광고를 불러올 때 씁니다.
 - 효과음은 코드로 합성하며 음원 파일이 없습니다. 그림도 전부 코드로 그립니다.
 
 ## 글꼴 라이선스
@@ -100,5 +121,5 @@ npx cap sync
 
 - 혼자 하기(컴퓨터와 대결, 난이도 3단계) / 둘이 하기(한 기기로 번갈아), 팀당 2~4마리
 - 한 턴 40초, 한 발. 화면을 끌어 각도 조절, 파워 막대(−/+)로 사거리 조절, 화살표 버튼으로 이동, 점프
-- 무기: 대포(무제한), 수류탄(무제한, 3초 뒤 폭발), 분열탄 2발, 드릴탄 2발, 왕대포 1발
+- 무기: 대포(무제한), 수류탄(무제한, 3초 뒤 폭발), 분열탄 2발, 드릴탄 2발, 왕대포 1발 — 왕대포는 "광고 +1" 버튼(보상형 광고)으로 한 발씩 더 받을 수 있음
 - 바람이 포탄을 밀고, 지형이 부서지며, 물에 빠지면 탈락. 24턴이 지나면 매 턴 물이 차오릅니다

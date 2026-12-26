@@ -22,6 +22,12 @@
             </intent-filter>
         </activity>
 
+        <!-- Google AdMob 앱 ID. 지금은 Google 공식 테스트 ID입니다.
+             실제 ID로 바꿀 때는 www/admob-config.js 의 APP_ID 도 함께 바꾸세요. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-3940256099942544~3347511713" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

@@ -13,6 +13,8 @@
 <meta name="apple-mobile-web-app-title" content="꿈틀대포">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" type="image/png" href="./icon-192.png">
+<!-- AdMob 광고 ID 설정 (공식 테스트 ID). 실제 ID로 바꿀 때는 이 파일만 고치면 됩니다 -->
+<script src="./admob-config.js"></script>
 <style>
 :root{
   /* 해 질 녘 텃밭. 잉크 외곽선에 스티커처럼 납작한 버튼. HUD는 캔버스에, 조작부와 메뉴는 DOM에 둔다 */
@@ -128,6 +130,13 @@ body:not([data-phase="title"]) #title{display:none}
 .wb i{position:absolute;top:-8px;right:-6px;min-width:18px;height:18px;border-radius:9px;background:var(--ink);color:#fff;font-style:normal;font-size:12px;line-height:18px;padding:0 3px;box-sizing:border-box}
 .wb.on{background:var(--gold);transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .wb:disabled{opacity:.4}
+#weapKit{display:flex;gap:6px;justify-content:center}
+.adb{display:flex;align-items:center;gap:3px;height:46px;padding:0 9px 0 7px;border:3px solid var(--ink);border-radius:14px;background:var(--mint);box-shadow:0 4px 0 var(--ink);font-size:13px;line-height:1;cursor:pointer;touch-action:none;white-space:nowrap}
+.adb svg{width:19px;height:19px;flex:0 0 auto}
+.adb b{font-family:var(--display);font-weight:400;font-size:16px;color:var(--ink)}
+.adb:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.adb[disabled]{opacity:.6;animation:adpulse .8s ease-in-out infinite}
+@keyframes adpulse{0%,100%{opacity:.55}50%{opacity:.95}}
 #pow{grid-area:pow;display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center;min-width:0}
 .pw{width:44px;height:44px;border-radius:14px;border:3px solid var(--ink);background:var(--paper);box-shadow:0 4px 0 var(--ink);padding:0;display:grid;place-items:center;cursor:pointer;touch-action:none}
 .pw:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
@@ -148,19 +157,23 @@ body:not([data-phase="play"]) #ctl,body:not([data-phase="play"]) .rb{display:non
   #pow{width:min(100%,400px);justify-self:center}
   #weap{position:fixed;top:calc(58px + var(--safe-area-inset-top, env(safe-area-inset-top)));left:50%;transform:translateX(-50%)}
   .wb{width:52px;height:52px;font-size:11px;border-radius:13px} .wb svg{width:22px;height:22px}
+  .adb{height:42px;font-size:12px;padding:0 8px 0 6px} .adb svg{width:17px;height:17px} .adb b{font-size:15px}
   .pb{width:58px;height:58px} #bFire{width:84px;height:84px;font-size:25px}
 }
-@media (max-width:360px){.wb{width:50px}.pb{width:56px;height:56px}#bFire{width:88px;height:88px}}
+@media (max-width:360px){.wb{width:50px}.adb{font-size:11px;padding:0 6px 0 5px}.pb{width:56px;height:56px}#bFire{width:88px;height:88px}}
 </style>
 <button class="rb" id="bPause" aria-label="일시정지"><svg viewBox="0 0 20 20"><rect x="4" y="3" width="4.5" height="14" rx="1.5" fill="#2b1d3a"/><rect x="11.5" y="3" width="4.5" height="14" rx="1.5" fill="#2b1d3a"/></svg></button>
 <button class="rb" id="bZoom" aria-label="전체 지도 보기" aria-pressed="false"><svg viewBox="0 0 20 20" fill="none" stroke="#2b1d3a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V3h5M17 8V3h-5M3 12v5h5M17 12v5h-5"/></svg></button>
 <div id="ctl" class="off">
-  <div id="weap" role="radiogroup" aria-label="무기">
+  <div id="weap">
+    <div id="weapKit" role="radiogroup" aria-label="무기">
     <button class="wb on" id="wCannon" data-w="cannon" role="radio"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="#2b1d3a"/><circle cx="9" cy="9" r="2.4" fill="#fff" opacity=".6"/></svg>대포<i>∞</i></button>
     <button class="wb" id="wGrenade" data-w="grenade" role="radio"><svg viewBox="0 0 24 24"><rect x="9.5" y="1.5" width="5" height="5" rx="1.2" fill="#2b1d3a"/><ellipse cx="12" cy="14" rx="7" ry="8" fill="#5aa13a" stroke="#2b1d3a" stroke-width="2"/></svg>수류탄<i>∞</i></button>
     <button class="wb" id="wCluster" data-w="cluster" role="radio"><svg viewBox="0 0 24 24" fill="#e0566a" stroke="#2b1d3a" stroke-width="2"><circle cx="7" cy="16" r="4.8"/><circle cx="17" cy="16" r="4.8"/><circle cx="12" cy="7.5" r="4.8"/></svg>분열탄<i>2</i></button>
     <button class="wb" id="wDrill" data-w="drill" role="radio"><svg viewBox="0 0 24 24" stroke="#2b1d3a" stroke-width="2" stroke-linejoin="round"><path d="M22 12 10 5v14z" fill="#b9bdc8"/><rect x="3" y="7.5" width="7" height="9" rx="1.5" fill="#2b1d3a"/></svg>드릴탄<i>2</i></button>
     <button class="wb" id="wMega" data-w="mega" role="radio"><svg viewBox="0 0 24 24"><circle cx="12" cy="12.5" r="10" fill="#2b1d3a"/><path d="M12 5.5l2 4.2 4.6.6-3.4 3.2.9 4.6-4.1-2.3-4.1 2.3.9-4.6-3.4-3.2 4.6-.6z" fill="#ffd23f"/></svg>왕대포<i>1</i></button>
+    </div>
+    <button class="adb" id="bReward" type="button" aria-label="광고를 보고 왕대포 한 발 더 받기"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4" fill="#2b1d3a"/><path d="M10 8.5v7l6-3.5z" fill="#3fd9bb"/></svg>광고 <b>+1</b></button>
   </div>
   <div id="pow">
     <button class="pw" id="pMinus" aria-label="파워 줄이기"><svg viewBox="0 0 20 20" width="20" height="20"><path d="M4 10h12" stroke="#2b1d3a" stroke-width="3.4" stroke-linecap="round"/></svg></button>
@@ -183,6 +196,13 @@ body:not([data-phase="play"]) #ctl,body:not([data-phase="play"]) .rb{display:non
 .card .seg{font-size:20px}
 .card .go{font-size:24px}
 #oStats{font-variant-numeric:tabular-nums}
+#adMock{z-index:9}
+.adcard{background:var(--night);color:var(--paper);border-color:var(--paper)}
+.adcard h2{color:var(--gold)}
+.adtag{justify-self:center;font-size:12px;border:2px solid var(--paper);border-radius:999px;padding:1px 10px;opacity:.85}
+.adbar{height:12px;border-radius:999px;border:2px solid var(--paper);overflow:hidden;background:rgba(255,255,255,.14)}
+.adbar i{display:block;height:100%;width:0;background:var(--mint)}
+.adcard .seg{background:var(--paper);border-color:var(--paper);box-shadow:0 3px 0 rgba(0,0,0,.35)}
 </style>
 <div id="pause" class="veil hidden" role="dialog" aria-label="일시정지">
   <div class="card">
@@ -200,6 +220,15 @@ body:not([data-phase="play"]) #ctl,body:not([data-phase="play"]) .rb{display:non
     <p id="oStats"></p>
     <button class="go" id="oAgain">한 판 더</button>
     <button class="seg" id="oHome">처음 화면으로</button>
+  </div>
+</div>
+<div id="adMock" class="veil hidden" role="dialog" aria-modal="true" aria-label="광고 미리보기">
+  <div class="card adcard">
+    <span class="adtag">테스트 광고 · 웹 미리보기</span>
+    <h2 id="adMockTitle">보상형 광고</h2>
+    <div class="adbar"><i id="adBarFill"></i></div>
+    <p id="adMockNote"></p>
+    <button class="seg" id="adMockClose" type="button">닫기</button>
   </div>
 </div>
 
@@ -267,6 +296,105 @@ const Snd={ctx:null,out:null,nb:null,
   thud(){ this.noise(.07,.25,500,120); }
 };
 const buzz=ms=>{ try{ navigator.vibrate&&navigator.vibrate(ms); }catch(e){} };
+
+/* ───────── 광고 (Google AdMob) ─────────
+ * 실제 광고는 Capacitor 앱(Android/iOS) 안에서만 나옵니다. 웹/PWA에서는 같은 순서를 테스트용 미리보기로 보여 줍니다.
+ * 광고 ID와 테스트 여부는 www/admob-config.js 에서 바꿉니다. */
+const Ads=(()=>{
+  const cfg=window.KKUMTEUL_ADMOB||{};
+  const cap=window.Capacitor;
+  const native=!!(cap&&typeof cap.isNativePlatform==='function'&&cap.isNativePlatform()&&typeof cap.nativePromise==='function');
+  let busy=false,initStarted=false,rewardReady=false,rewardLoading=false,interReady=false,interLoading=false;
+  const call=(method,opts)=>{
+    const pl=cap&&cap.Plugins&&cap.Plugins.AdMob;
+    if(pl&&typeof pl[method]==='function') return pl[method](opts||{});
+    return cap.nativePromise('AdMob',method,opts||{});
+  };
+  const timed=(p,ms)=>new Promise((res,rej)=>{ const t=setTimeout(()=>rej(new Error('ad-timeout')),ms); Promise.resolve(p).then(v=>{ clearTimeout(t); res(v); },e=>{ clearTimeout(t); rej(e); }); });
+  const testOpts=id=>({adId:id,isTesting:!!cfg.IS_TESTING});
+  function init(){
+    if(initStarted) return; initStarted=true; if(!native) return;
+    try{ Promise.resolve(call('initialize',{})).catch(()=>{}); }catch(e){}
+  }
+  function preloadReward(){
+    if(!native||rewardReady||rewardLoading||!cfg.REWARDED_UNIT_ID) return;
+    rewardLoading=true;
+    Promise.resolve(call('prepareRewardVideoAd',testOpts(cfg.REWARDED_UNIT_ID)))
+      .then(()=>{ rewardReady=true; },()=>{ rewardReady=false; })
+      .then(()=>{ rewardLoading=false; });
+  }
+  function preloadInterstitial(){
+    if(!native||interReady||interLoading||!cfg.INTERSTITIAL_UNIT_ID) return;
+    interLoading=true;
+    Promise.resolve(call('prepareInterstitial',testOpts(cfg.INTERSTITIAL_UNIT_ID)))
+      .then(()=>{ interReady=true; },()=>{ interReady=false; })
+      .then(()=>{ interLoading=false; });
+  }
+  function onNativeEvent(eventName,fn){
+    if(!native||typeof cap.nativeCallback!=='function') return null;
+    try{
+      const callbackId=cap.nativeCallback('AdMob','addListener',{eventName},fn);
+      return ()=>{ try{ cap.nativeCallback('AdMob','removeListener',{eventName,callbackId}); }catch(e){} };
+    }catch(e){ return null; }
+  }
+  /* 웹 미리보기: 테스트 화면을 잠시 보여 준다. true = 보상을 받음 */
+  function mock(kind){
+    return new Promise((resolve)=>{
+      const box=$('#adMock'),bar=$('#adBarFill'),title=$('#adMockTitle'),note=$('#adMockNote'),close=$('#adMockClose');
+      const reward=kind==='reward',secs=reward?3:2;
+      let cancelled=false,done=false;
+      title.textContent=reward?'보상형 광고':'전면 광고';
+      note.textContent=reward?'끝까지 보면 현재 팀의 왕대포가 +1발 충전돼요. 중간에 닫으면 보상은 없어요. (앱에서는 이 자리에 AdMob 광고가 나와요)':'잠시 뒤 다음 화면으로 넘어가요. 바로 넘어가기를 누르면 즉시 넘어가요. (앱에서는 이 자리에 AdMob 광고가 나와요)';
+      close.textContent=reward?'광고 닫기':'바로 넘어가기';
+      bar.style.transition='none'; bar.style.width='0%';
+      box.classList.remove('hidden');
+      requestAnimationFrame(()=>{ bar.style.transition='width '+secs+'s linear'; bar.style.width='100%'; });
+      const finish=()=>{ if(done) return; done=true; clearTimeout(tm); box.classList.add('hidden'); close.onclick=null; resolve(reward?!cancelled:true); };
+      const tm=setTimeout(finish,secs*1000+80);
+      close.onclick=()=>{ if(reward) cancelled=true; finish(); };
+    });
+  }
+  /* 보상형: done(result) — 'reward'(시청 완료) · 'cancel'(중간에 닫음) · 'fail'(불러오기 실패) */
+  function showReward(done){
+    if(busy) return;
+    const end=result=>{ busy=false; try{ Snd.resume(); }catch(e){} try{ done(result); }catch(e){} };
+    if(!native){ busy=true; mock('reward').then(ok=>{ end(ok?'reward':'cancel'); }); return; }
+    busy=true;
+    (async()=>{
+      try{
+        if(!rewardReady){ await timed(call('prepareRewardVideoAd',testOpts(cfg.REWARDED_UNIT_ID)),8000); rewardReady=true; }
+        rewardReady=false;
+        await call('showRewardVideoAd',{adId:cfg.REWARDED_UNIT_ID});   /* 보상을 받았을 때만 resolve. 중간에 닫으면 code=REWARDED_AD_CANCELLED 로 reject */
+        end('reward');
+      }catch(e){
+        end(e&&e.code==='REWARDED_AD_CANCELLED'?'cancel':'fail');
+      }finally{
+        preloadReward();
+      }
+    })();
+  }
+  /* 전면 광고: 광고가 닫히면(또는 못 띄우면 바로) then()을 실행한다. 게임이 멈추는 일은 없다. */
+  function showInterstitial(then){
+    const go=()=>{ try{ then(); }catch(e){} };
+    if(busy){ go(); return; }
+    if(!native){ busy=true; mock('inter').then(()=>{ busy=false; go(); }); return; }
+    busy=true;
+    let done=false,off=null,guard=null,fallback=null;
+    const finish=()=>{ if(done) return; done=true; clearTimeout(guard); clearTimeout(fallback); if(off) off(); busy=false; try{ Snd.resume(); }catch(e){} go(); };
+    off=onNativeEvent('interstitialAdDismissed',finish);
+    guard=setTimeout(finish,45000);
+    (async()=>{
+      try{
+        if(!interReady){ await timed(call('prepareInterstitial',testOpts(cfg.INTERSTITIAL_UNIT_ID)),6000); interReady=true; }
+        interReady=false;
+        await call('showInterstitial',{adId:cfg.INTERSTITIAL_UNIT_ID});
+        /* showInterstitial 은 광고가 뜬 직후 resolve 된다. 닫힘 이벤트를 받으면 바로, 못 받아도 3초 뒤 전환 */
+        fallback=setTimeout(finish,3000);
+      }catch(e){ finish(); }
+    })();
+  }
+  return { init, preloadReward, preloadInterstitial, showReward, showInterstitial, isBusy:()=>busy, isNative:()=>native };
+})();
 
 /* ───────── 지형 ───────── */
 function solid(x,y){ x|=0; y|=0; return x>=0&&x<W&&y>=0&&y<H&&mask[y*W+x]===1; }
@@ -423,6 +551,20 @@ function fire(){
   w.recoil=1; w.lastAim=w.aim; w.lastPow=w.pow; drag=null; S.phase='flight'; Snd.fire(); buzz(20);
   for(let i=0;i<8;i++) addP({k:'smoke',x:w.x+ca*26,y:w.y-8+sa*26,vx:ca*(40+Math.random()*90)+(Math.random()-.5)*50,vy:sa*(40+Math.random()*90)+(Math.random()-.5)*50,r:5+Math.random()*5,life:.5,max:.5});
 }
+/* 보상형 광고: 시청을 마치면 지금 차례인 팀의 왕대포(mega) 탄약을 한 발 늘린다 */
+function askReward(){
+  if(S.phase!=='aim'||S.paused||isAI()||!S.active||!S.active.alive||Ads.isBusy()) return;
+  const team=S.cur;
+  Ads.showReward((res)=>{
+    if(res==='reward'){
+      const tm=S.teams[team]; if(!tm||!isFinite(tm.ammo.mega)) return;
+      tm.ammo.mega+=1; uiSig='';
+      if(S.phase==='aim'||S.phase==='intro'){ S.banner={text:'왕대포 +1발!',sub:'광고 보상이 도착했어요',col:GOLD,t:0,dur:1.8}; Snd.turn(); }
+    }else if(res==='fail'&&S.phase==='aim'){
+      S.banner={text:'광고를 불러오지 못했어요',sub:'잠시 후 다시 눌러 주세요',col:ROSE,t:0,dur:1.5};
+    }
+  });
+}
 
 /* ───────── 효과 ───────── */
 function addP(o){ if(S.parts.length<650) S.parts.push(o); }
@@ -452,7 +594,7 @@ function newGame(){
   S.first=S.mode==='ai'?0:(Math.random()<.5?0:1); S.cur=S.first; S.active=null; S.shake=0;
   cam.x=S.worms[0].x; cam.y=S.worms[0].y-40; cam.s=V.s0;
   $('#over').classList.add('hidden'); $('#pause').classList.add('hidden'); $('#bZoom').setAttribute('aria-pressed','false');
-  S.phase='settle'; S.settleT=.4; uiSig=''; nextTurn();
+  S.phase='settle'; S.settleT=.4; uiSig=''; Ads.init(); Ads.preloadInterstitial(); Ads.preloadReward(); nextTurn();
 }
 function checkOver(){ const a=S.worms.some(w=>w.alive&&w.team===0),b=S.worms.some(w=>w.alive&&w.team===1); if(a&&b) return false;
   S.phase='over'; S.winner=a?0:b?1:-1; S.overT=0; S.active=null; S.banner=null; return true; }
@@ -772,10 +914,11 @@ function syncPow(){ const w=S.active; if(!w) return; const n=Math.round(w.pow*10
   $('#pTrack').setAttribute('aria-valuenow',n); $('#pTrack').setAttribute('aria-valuetext','파워 '+n+', 사거리 '+r+'미터'); }
 function syncUI(){
   const tm=S.teams[S.cur],can=S.phase==='aim'&&!isAI()&&!S.paused,ph=S.phase==='title'?'title':'play';
-  const sig=[ph,can,S.phase==='over'&&S.overT>1.3,tm?tm.weapon:'',tm?WKEYS.map(k=>tm.ammo[k]).join():''].join('|');
+  const sig=[ph,can,S.phase==='over'&&S.overT>1.3,tm?tm.weapon:'',tm?WKEYS.map(k=>tm.ammo[k]).join():'',Ads.isBusy()?1:0].join('|');
   if(sig===uiSig) return; uiSig=sig;
   if(document.body.dataset.phase!==ph){ document.body.dataset.phase=ph; resize(); }
   ctl.classList.toggle('off',!can);
+  const rw=$('#bReward'); if(rw){ const bz=Ads.isBusy(); rw.classList.toggle('busy',bz); rw.disabled=bz; }
   if(tm) for(const b of $$('.wb')){ const k=b.dataset.w,n=tm.ammo[k]; b.classList.toggle('on',tm.weapon===k); b.setAttribute('aria-checked',tm.weapon===k); b.disabled=n<=0; b.querySelector('i').textContent=n===Infinity?'∞':n; }
   if(S.phase==='over'&&S.overT>1.3&&!S.overShown){ S.overShown=true; showOver(); }
 }
@@ -811,12 +954,13 @@ function bind(){
   tap('#pSound',()=>{ S.sound=!S.sound; $('#pSound').textContent=S.sound?'소리 켜짐':'소리 꺼짐'; saveOpts(); });
   tap('#pRestart',()=>newGame());
   tap('#pHome',()=>goTitle());
-  tap('#oAgain',()=>newGame());
-  tap('#oHome',()=>goTitle());
+  tap('#oAgain',()=>Ads.showInterstitial(()=>newGame()));
+  tap('#oHome',()=>Ads.showInterstitial(()=>goTitle()));
   tap('#bPause',()=>setPause(true));
   tap('#bZoom',b=>{ S.zoomOut=!S.zoomOut; b.setAttribute('aria-pressed',S.zoomOut); });
   tap('.wb',b=>{ const tm=S.teams[S.cur]; if(S.phase==='aim'&&!isAI()&&tm.ammo[b.dataset.w]>0) tm.weapon=b.dataset.w; });
   tap('#bFire',()=>fire());
+  tap('#bReward',()=>askReward());
   const canAim=()=>S.phase==='aim'&&!isAI()&&!S.paused&&S.active;
   const setPow=v=>{ if(canAim()) S.active.pow=clamp(Math.round(v*100)/100,.05,1); };
   const tr=$('#pTrack'); let pid=null;
@@ -851,7 +995,7 @@ function bind(){
   addEventListener('keyup',e=>{ const k=keys[e.key]; if(k) inp[k]=false; });
   addEventListener('resize',resize); addEventListener('orientationchange',()=>setTimeout(resize,200));
   addEventListener('contextmenu',e=>e.preventDefault());
-  document.addEventListener('visibilitychange',()=>{ if(document.hidden) setPause(true); });
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden&&!Ads.isBusy()) setPause(true); });
   addEventListener('blur',()=>{ for(const k in inp) inp[k]=false; });
 }
 
@@ -860,7 +1004,7 @@ let last=0,acc=0;
 function frame(now){
   requestAnimationFrame(frame);
   let dt=(now-last)/1000; last=now; if(!(dt>0)) return; if(dt>.1) dt=.1;
-  if(!S.paused){ acc+=dt; let n=0; while(acc>=STEP&&n<16){ update(STEP); acc-=STEP; n++; } if(n>=16) acc=0; fxUpdate(dt); }
+  if(!S.paused&&!Ads.isBusy()){ acc+=dt; let n=0; while(acc>=STEP&&n<16){ update(STEP); acc-=STEP; n++; } if(n>=16) acc=0; fxUpdate(dt); }
   camUpdate(dt); syncUI(); syncPow(); render();
 }
 function start(d){

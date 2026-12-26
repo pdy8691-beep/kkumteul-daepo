@@ -1,10 +1,12 @@
 /* 꿈틀대포 PWA 서비스 워커 — 오프라인 캐시
  * 게임은 www/ 안의 파일만으로 동작하므로 네트워크가 끊겨도 캐시로 열립니다.
  * 파일을 고칠 때는 CACHE 이름의 버전을 올리세요. */
-const CACHE = 'kkumteul-daepo-v1';
+const CACHE = 'kkumteul-daepo-v2';
 const ASSETS = [
   './',
   './index.html',
+  './admob-config.js',
+  './app-ads.txt',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',

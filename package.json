@@ -1,7 +1,7 @@
 {
   "name": "kkumteul-daepo",
-  "version": "1.0.0",
-  "description": "꿈틀대포 — 지렁이 포격 게임 (Capacitor 앱 프로젝트)",
+  "version": "2.0.0",
+  "description": "Wiggle Cannon (꿈틀대포) — 지렁이 포격 게임 (Capacitor 앱 프로젝트)",
   "scripts": {
     "sync": "cap sync",
     "android": "cap open android",

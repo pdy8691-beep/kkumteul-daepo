@@ -34,7 +34,7 @@
 
 ## 버전 (프로젝트 파일 기준)
 
-- 앱 버전: `versionCode` 2 / `versionName` "2.0.0" (`android/app/build.gradle`)
+- 앱 버전: `versionCode` 3 / `versionName` "2.0.1" (`android/app/build.gradle`)
 - Capacitor 8.7.2 (`package.json`), `@capacitor-community/admob` 8.5.1
 - Android: targetSdk 36 / compileSdk 36 / minSdk 24 (`android/variables.gradle`), Android Gradle Plugin 8.13.0 (`android/build.gradle`), Gradle 8.14.3 (`android/gradle/wrapper/gradle-wrapper.properties`)
 - iOS: 최소 iOS 15.0 (`ios/App/App.xcodeproj/project.pbxproj`)
@@ -50,7 +50,7 @@
 6. Android Studio: **Build > Generate Signed App Bundle / APK** 로 AAB 생성
 7. Play Console에 업로드
 
-버전을 올릴 때는 `android/app/build.gradle`의 `versionCode`(지금 2)와 `versionName`(지금 "2.0.0")을 바꿉니다.
+버전을 올릴 때는 `android/app/build.gradle`의 `versionCode`(지금 3)와 `versionName`(지금 "2.0.1")을 바꿉니다.
 
 ## iOS 빌드 (Mac 필요)
 
@@ -108,7 +108,7 @@ npx cap sync
 ## 앱이 하는 일 (등록 양식 작성 참고)
 
 - 게임 코드(`www/index.html`)는 게임 기록을 외부 서버로 보내지 않습니다. 결제·로그인 코드는 없습니다.
-- Android 앱은 Google AdMob 광고(실제 Android 광고 단위, 테스트 모드 `IS_TESTING: true`)를 게재합니다. 광고 식별자(AAID)·기기 정보 등은 Google 정책에 따라 처리됩니다(`www/privacy.html` 2·4항). 웹 버전에는 실제 광고가 없습니다.
+- Android 앱은 Google AdMob 광고(실제 Android 광고 단위)를 게재합니다. 디버그·테스트 빌드는 `www/admob-config.js`(테스트 모드 `IS_TESTING: true`), 릴리스(AAB) 빌드는 `android/app/src/release/assets/public/admob-config.js`(`IS_TESTING: false`)로 덮어씁니다. 2.0.1부터 EEA·영국·스위스는 Google 동의 창(UMP)을 먼저 띄웁니다. 광고 식별자(AAID)·기기 정보 등은 Google 정책에 따라 처리됩니다(`www/privacy.html` 2·4항). 웹 버전에는 실제 광고가 없습니다.
 - 기기 안(localStorage)에 설정(게임 방식·난이도·팀 인원·지도·언어·효과음·배경음악, `kkumteul-opts`)과 진행 기록(스테이지 별·고른 모자, `kkumteul-prog`)만 저장합니다. 앱을 지우면 함께 사라집니다.
 - `AndroidManifest.xml`의 INTERNET 권한은 Capacitor 기본 템플릿에 들어 있던 것이고, 지금은 광고를 불러올 때 씁니다.
 - 효과음과 배경음악은 코드로 합성하며 음원 파일이 없습니다. 그림도 전부 코드로 그립니다.

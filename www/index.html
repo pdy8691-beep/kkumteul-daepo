@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Wiggle Cannon · 꿈틀대포">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" type="image/png" href="./icon-192.png">
-<!-- AdMob 광고 ID 설정 (공식 테스트 ID). 실제 ID로 바꿀 때는 이 파일만 고치면 됩니다 -->
+<!-- AdMob 광고 ID 설정. 출시(release) 빌드는 android/app/src/release 쪽 파일로 덮어쓴다 -->
 <script src="./admob-config.js"></script>
 <style>
 :root{
@@ -72,6 +72,7 @@ html[lang="en"] .logo b{display:block}
 .opt .maps .seg{font-size:12.5px;padding:9px 0}.opt .maps{gap:4px!important}
 .how{font-size:15px;line-height:1.5}
 .how summary{cursor:pointer;font-size:16px}
+.legal{font-family:system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;display:flex;gap:18px;justify-content:center;font-size:14px}.legal a,.legal button{font-family:inherit;color:var(--ink);background:none;border:0;padding:6px 4px;text-decoration:underline;cursor:pointer}
 .how ul{margin:6px 0 0;padding-left:20px}
 body:not([data-phase="title"]) #title{display:none}
 @media (orientation:landscape) and (max-height:540px){
@@ -119,6 +120,7 @@ body:not([data-phase="title"]) #title{display:none}
       <button class="seg" id="bLang" lang="ko">한국어</button>
     </div>
     <details class="how"><summary data-i="howT">How to play</summary><ul id="howL"></ul></details>
+    <div class="legal"><a href="https://pdy8691-beep.github.io/kkumteul-daepo/privacy.html" target="_blank" rel="noopener" data-i="privacy">Privacy policy</a><button type="button" id="bPrivOpt" class="hidden" data-i="privOpt">Ad privacy choices</button></div>
   </div>
 </section>
 
@@ -142,7 +144,7 @@ body:not([data-phase="title"]) #title{display:none}
 .wb i{position:absolute;top:-8px;right:-6px;min-width:18px;height:18px;border-radius:9px;background:var(--ink);color:#fff;font-style:normal;font-size:12px;line-height:18px;padding:0 3px;box-sizing:border-box}
 .wb.on{background:var(--gold);transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .wb:disabled{opacity:.4}
-.adb{flex:none;align-self:center;display:flex;align-items:center;gap:3px;height:46px;padding:0 9px 0 7px;border:3px solid var(--ink);border-radius:14px;background:var(--mint);box-shadow:0 4px 0 var(--ink);font-size:13px;line-height:1;cursor:pointer;touch-action:pan-x;white-space:nowrap}
+.adb{position:fixed;top:calc(136px + var(--safe-area-inset-top, env(safe-area-inset-top)));right:calc(10px + var(--safe-area-inset-right, env(safe-area-inset-right)));display:flex;align-items:center;gap:3px;height:46px;padding:0 9px 0 7px;border:3px solid var(--ink);border-radius:14px;background:var(--mint);box-shadow:0 4px 0 var(--ink);font-size:13px;line-height:1;cursor:pointer;touch-action:manipulation;white-space:nowrap}
 .adb svg{width:19px;height:19px;flex:0 0 auto}
 .adb b{font-family:var(--display);font-weight:400;font-size:16px;color:var(--ink)}
 .adb:active{transform:translateY(3px);box-shadow:1px 0 0 var(--ink)}
@@ -171,12 +173,14 @@ body:not([data-phase="play"]) #ctl,body:not([data-phase="play"]) .rb{display:non
   .adb{height:42px;font-size:12px;padding:0 8px 0 6px} .adb svg{width:17px;height:17px} .adb b{font-size:15px}
   .pb{width:58px;height:58px} #bFire{width:84px;height:84px;font-size:25px}
 }
+@media (orientation:landscape) and (max-width:860px){.wb{width:45px;font-size:10.5px}}
 @media (max-width:360px){.wb{width:50px}.adb{font-size:11px;padding:0 6px 0 5px}.pb{width:56px;height:56px}#bFire{width:88px;height:88px}}
 </style>
 <button class="rb" id="bPause" aria-label="일시정지"><svg viewBox="0 0 20 20"><rect x="4" y="3" width="4.5" height="14" rx="1.5" fill="#2b1d3a"/><rect x="11.5" y="3" width="4.5" height="14" rx="1.5" fill="#2b1d3a"/></svg></button>
 <button class="rb" id="bZoom" aria-label="전체 지도 보기" aria-pressed="false"><svg viewBox="0 0 20 20" fill="none" stroke="#2b1d3a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V3h5M17 8V3h-5M3 12v5h5M17 12v5h-5"/></svg></button>
 <div id="ctl" class="off">
   <div id="weap" role="radiogroup"></div>
+  <button class="adb" id="bReward" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4" fill="#2b1d3a"/><path d="M10 8.5v7l6-3.5z" fill="#3fd9bb"/></svg><span id="adLb"></span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12.5" r="10" fill="#2b1d3a"/><path d="M12 5.5l2 4.2 4.6.6-3.4 3.2.9 4.6-4.1-2.3-4.1 2.3.9-4.6-3.4-3.2 4.6-.6z" fill="#ffd23f"/></svg><b>+1</b></button>
   <div id="pow">
     <button class="pw" id="pMinus" aria-label="파워 줄이기"><svg viewBox="0 0 20 20" width="20" height="20"><path d="M4 10h12" stroke="#2b1d3a" stroke-width="3.4" stroke-linecap="round"/></svg></button>
     <div id="pTrack" role="slider" tabindex="0" aria-label="파워" aria-valuemin="5" aria-valuemax="100" aria-valuenow="60"><div id="pFill"></div><div id="pKnob"></div><div id="pTxt">파워 60</div></div>
@@ -283,7 +287,7 @@ const TEAM=[{col:'#ff9a3d',dark:'#d9661a',light:'#ffd9a8'},{col:'#3fd9bb',dark:'
 let LG='en';
 const TR={
  en:{logo:['Wiggle','Cannon'],tag:'Big booms in a small garden',mCamp:'Campaign',mCampS:'12 stages',mAi:'Quick battle',mAiS:'vs computer',mPvp:'2 players',mPvpS:'one device',
-  diff:'Difficulty',easy:'Easy',normal:'Normal',hard:'Hard',team:'Team size',map:'Map',any:'Any',th0:'Garden',th1:'Desert',th2:'Snow',th3:'Moon',play:'Play',hats:'Hats',howT:'How to play',
+  diff:'Difficulty',easy:'Easy',normal:'Normal',hard:'Hard',team:'Team size',map:'Map',any:'Any',th0:'Garden',th1:'Desert',th2:'Snow',th3:'Moon',play:'Play',hats:'Hats',howT:'How to play',privacy:'Privacy policy',privOpt:'Ad privacy choices',
   how:['Drag toward your target to aim.','Slide the power bar, or tap − and +, to set your range.','Walk with the arrow buttons and jump over ledges.','One shot per turn, 40 seconds to take it.','Wind pushes shells. Falling in the water means you are out.','Grab crates for health and ammo. Barrels blow up.','Gravity is weak on the Moon, so use less power.','Keyboard: arrows move and aim, Q/E power, Space fires, Enter jumps.'],
   paused:'Paused',resume:'Keep playing',restart:'Restart this match',home:'Quit to title',next:'Next stage',again:'Play again',pick:'Pick a stage',
   starRule:'Win to unlock the next stage. Keep more worms alive to earn up to 3 stars.',hatRule:'Earn campaign stars to unlock hats.',
@@ -294,7 +298,7 @@ const TR={
   w:{cannon:['Cannon','Plain and reliable. Never runs out.'],grenade:['Grenade','Bounces, then blows after 3 seconds.'],triple:['Triple','Three shells in a fan.'],cluster:['Cluster','Splits into five bomblets.'],drill:['Drill','Tunnels through dirt first.'],homing:['Homing','Steers itself to the nearest enemy.'],air:['Airstrike','The flare calls bombs from above.'],tele:['Warp','You move to where it lands.'],mega:['Mega','One enormous blast.']},
   adLabel:'Ad ',adAria:'Watch an ad to get one extra Mega shell for your current team',adRewardT:'Mega +1!',adRewardS:'Reward delivered',adFailT:'Couldn’t load the ad',adFailS:'Please try again in a moment',adMockTag:'Test ad · web preview',adRewardH:'Rewarded ad',adInterH:'Interstitial ad',adNoteReward:'Watch to the end to get +1 Mega shell for your current team. Close it early and there is no reward. (In the app, a real AdMob ad plays here)',adNoteInter:'Moving on in a moment. Tap “Skip” to go right away. (In the app, a real AdMob ad plays here)',adClose:'Close ad',adSkip:'Skip'},
  ko:{logo:['꿈틀','대포'],tag:'지렁이들의 텃밭 포격전',mCamp:'스테이지',mCampS:'12단계',mAi:'빠른 대전',mAiS:'컴퓨터와 대결',mPvp:'둘이 하기',mPvpS:'한 기기로',
-  diff:'난이도',easy:'쉬움',normal:'보통',hard:'어려움',team:'팀 인원',map:'지도',any:'무작위',th0:'텃밭',th1:'사막',th2:'설원',th3:'달',play:'시작!',hats:'모자',howT:'조작법 보기',
+  diff:'난이도',easy:'쉬움',normal:'보통',hard:'어려움',team:'팀 인원',map:'지도',any:'무작위',th0:'텃밭',th1:'사막',th2:'설원',th3:'달',play:'시작!',hats:'모자',howT:'조작법 보기',privacy:'개인정보처리방침',privOpt:'광고 개인정보 설정',
   how:['쏘고 싶은 쪽으로 화면을 끌어 조준해요.','파워 막대를 밀거나 −, +를 눌러 사거리를 조절해요.','화살표 버튼으로 걷고, 점프로 턱을 넘어요.','한 턴에 한 발, 제한 시간은 40초예요.','바람이 포탄을 밀어요. 물에 빠지면 탈락해요.','상자를 먹으면 체력이나 탄약을 얻어요. 폭발통은 터져요.','달은 중력이 약하니 파워를 줄이세요.','키보드: 방향키 이동·각도, Q/E 파워, 스페이스 발사, 엔터 점프.'],
   paused:'잠깐 멈춤',resume:'계속하기',restart:'이 판 다시 시작',home:'처음 화면으로',next:'다음 스테이지',again:'한 판 더',pick:'스테이지 고르기',
   starRule:'이기면 다음 스테이지가 열려요. 지렁이를 많이 살릴수록 별을 최대 3개 받아요.',hatRule:'스테이지에서 별을 모으면 모자가 열려요.',
@@ -395,7 +399,7 @@ const Snd={ctx:null,out:null,nb:null,
   mg:null,mNext:0,mStep:0,
   music(){ if(!this.ctx||this.ctx.state!=='running') return; const c=this.ctx;
     if(!this.mg){ this.mg=c.createGain(); this.mg.gain.value=0; this.mg.connect(c.destination); this.mNext=c.currentTime+.1; }
-    const want=S.music&&!S.paused?(S.phase==='title'?.17:.11):0; this.mg.gain.setTargetAtTime(want,c.currentTime,.25);
+    const want=S.music&&!S.paused&&!Ads.isBusy()?(S.phase==='title'?.17:.11):0; this.mg.gain.setTargetAtTime(want,c.currentTime,.25);
     if(this.mNext<c.currentTime-.3) this.mNext=c.currentTime+.05;
     const sp=60/(S.phase==='aim'&&S.timer<10?136:112)/2;
     while(this.mNext<c.currentTime+.16){ this.note(this.mStep++,this.mNext,sp); this.mNext+=sp; } },
@@ -417,38 +421,71 @@ const Ads=(()=>{
   const cfg=window.KKUMTEUL_ADMOB||{};
   const cap=window.Capacitor;
   const native=!!(cap&&typeof cap.isNativePlatform==='function'&&cap.isNativePlatform()&&typeof cap.nativePromise==='function');
-  let busy=false,initStarted=false,rewardReady=false,rewardLoading=false,interReady=false,interLoading=false;
+  const MIN_GAP=90000;      /* 전체 화면 광고(보상형 포함) 사이 최소 간격 */
+  const MAX_AGE=50*60000;   /* 미리 받아 둔 광고는 1시간 뒤 만료되므로 그 전에 새로 받는다 */
+  let busy=false,lastFull=-1e9,allowed=false,consenting=null,privacyOpt=false;
+  const slots={
+    reward:{method:'prepareRewardVideoAd',unit:cfg.REWARDED_UNIT_ID,id:null,at:0,job:null},
+    inter:{method:'prepareInterstitial',unit:cfg.INTERSTITIAL_UNIT_ID,id:null,at:0,job:null}
+  };
+  const now=()=>performance.now();
   const call=(method,opts)=>{
     const pl=cap&&cap.Plugins&&cap.Plugins.AdMob;
     if(pl&&typeof pl[method]==='function') return pl[method](opts||{});
     return cap.nativePromise('AdMob',method,opts||{});
   };
   const timed=(p,ms)=>new Promise((res,rej)=>{ const t=setTimeout(()=>rej(new Error('ad-timeout')),ms); Promise.resolve(p).then(v=>{ clearTimeout(t); res(v); },e=>{ clearTimeout(t); rej(e); }); });
-  const testOpts=id=>({adId:id,isTesting:!!cfg.IS_TESTING});
+  /* 유럽(EEA·영국·스위스) 이용자에게는 Google 동의 창(UMP)을 먼저 띄운다.
+   * 동의 정보를 못 받았을 때는 기기 시간대가 유럽이 아닌 경우에만 광고를 요청한다. */
+  const maybeEurope=()=>{ try{ return /^(Europe|Arctic)\/|^Atlantic\/(Canary|Madeira|Azores|Faroe|Reykjavik)|^Asia\/Nicosia/.test(Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/'); }catch(e){ return true; } };
   function init(){
-    if(initStarted) return; initStarted=true; if(!native) return;
-    try{ Promise.resolve(call('initialize',{})).catch(()=>{}); }catch(e){}
+    if(!native||allowed) return Promise.resolve(allowed);
+    if(consenting) return consenting;
+    consenting=(async()=>{
+      let ok=false;
+      try{
+        let info=await timed(call('requestConsentInfo',{}),10000);
+        if(info&&info.status==='REQUIRED'&&info.isConsentFormAvailable) info=Object.assign({},info,await call('showConsentForm',{}));
+        ok=!!(info&&info.canRequestAds);
+        privacyOpt=!!(info&&info.privacyOptionsRequirementStatus==='REQUIRED');
+      }catch(e){ ok=!maybeEurope(); }
+      syncPrivacy();
+      if(ok){ try{ await timed(call('initialize',{maxAdContentRating:'ParentalGuidance'}),10000); }catch(e){} allowed=true; load('inter').catch(()=>{}); load('reward').catch(()=>{}); }
+      consenting=null; return allowed;
+    })();
+    return consenting;
   }
-  function preloadReward(){
-    if(!native||rewardReady||rewardLoading||!cfg.REWARDED_UNIT_ID) return;
-    rewardLoading=true;
-    Promise.resolve(call('prepareRewardVideoAd',testOpts(cfg.REWARDED_UNIT_ID)))
-      .then(()=>{ rewardReady=true; },()=>{ rewardReady=false; })
-      .then(()=>{ rewardLoading=false; });
+  function syncPrivacy(){ const b=$('#bPrivOpt'); if(b) b.classList.toggle('hidden',!privacyOpt); }
+  function privacyOptions(){ if(native&&privacyOpt) Promise.resolve(call('showPrivacyOptionsForm',{})).catch(()=>{}); }
+  const ready=k=>!!slots[k].id&&now()-slots[k].at<MAX_AGE;
+  function load(k){
+    const q=slots[k];
+    if(ready(k)) return Promise.resolve();
+    if(q.job) return q.job;
+    if(!native||!allowed||!q.unit) return Promise.reject(new Error('ad-off'));
+    q.id=null;
+    /* 테스트 모드에서는 플러그인이 Google 테스트 ID로 바꿔 받으므로, 띄울 때는 돌려받은 ID를 써야 한다 */
+    q.job=Promise.resolve(call(q.method,{adId:q.unit,isTesting:!!cfg.IS_TESTING,immersiveMode:true}))
+      .then(r=>{ q.id=(r&&r.adUnitId)||q.unit; q.at=now(); })
+      .finally(()=>{ q.job=null; });
+    return q.job;
   }
-  function preloadInterstitial(){
-    if(!native||interReady||interLoading||!cfg.INTERSTITIAL_UNIT_ID) return;
-    interLoading=true;
-    Promise.resolve(call('prepareInterstitial',testOpts(cfg.INTERSTITIAL_UNIT_ID)))
-      .then(()=>{ interReady=true; },()=>{ interReady=false; })
-      .then(()=>{ interLoading=false; });
-  }
+  const preload=k=>{ if(native) init().then(()=>load(k)).catch(()=>{}); };
   function onNativeEvent(eventName,fn){
-    if(!native||typeof cap.nativeCallback!=='function') return null;
+    if(!native||typeof cap.nativeCallback!=='function') return ()=>{};
     try{
       const callbackId=cap.nativeCallback('AdMob','addListener',{eventName},fn);
       return ()=>{ try{ cap.nativeCallback('AdMob','removeListener',{eventName,callbackId}); }catch(e){} };
-    }catch(e){ return null; }
+    }catch(e){ return ()=>{}; }
+  }
+  /* 광고가 실제로 닫힐 때까지 기다린다. 닫힘 신호를 놓쳐도 화면을 다시 누르면 바로 풀린다 */
+  function untilClosed(events,cb){
+    let done=false; const t0=now();
+    const fin=()=>{ if(done) return; done=true; clearTimeout(guard); offs.forEach(f=>f()); removeEventListener('pointerdown',touch,true); cb(); };
+    const touch=()=>{ if(now()-t0>1500) fin(); };
+    const offs=events.map(e=>onNativeEvent(e,fin)),guard=setTimeout(fin,180000);
+    addEventListener('pointerdown',touch,true);
+    return fin;
   }
   /* 웹 미리보기: 테스트 화면을 잠시 보여 준다. true = 보상을 받음 */
   function mock(kind){
@@ -470,44 +507,34 @@ const Ads=(()=>{
   }
   /* 보상형: done(result) — 'reward'(시청 완료) · 'cancel'(중간에 닫음) · 'fail'(불러오기 실패) */
   function showReward(done){
-    if(busy) return;
-    const end=result=>{ busy=false; try{ Snd.resume(); }catch(e){} try{ done(result); }catch(e){} };
-    if(!native){ busy=true; mock('reward').then(ok=>{ end(ok?'reward':'cancel'); }); return; }
-    busy=true;
+    if(busy) return; busy=true;
+    const end=result=>{ busy=false; if(result!=='fail') lastFull=now(); try{ Snd.resume(); }catch(e){} try{ done(result); }catch(e){} preload('reward'); };
+    if(!native){ mock('reward').then(ok=>end(ok?'reward':'cancel')); return; }
     (async()=>{
+      let closed=null,wait=null;
       try{
-        if(!rewardReady){ await timed(call('prepareRewardVideoAd',testOpts(cfg.REWARDED_UNIT_ID)),8000); rewardReady=true; }
-        rewardReady=false;
-        await call('showRewardVideoAd',{adId:cfg.REWARDED_UNIT_ID});   /* 보상을 받았을 때만 resolve. 중간에 닫으면 code=REWARDED_AD_CANCELLED 로 reject */
-        end('reward');
-      }catch(e){
-        end(e&&e.code==='REWARDED_AD_CANCELLED'?'cancel':'fail');
-      }finally{
-        preloadReward();
-      }
+        if(!ready('reward')) await timed(init().then(()=>load('reward')),8000);
+        const id=slots.reward.id; slots.reward.id=null;
+        const gone=new Promise(r=>{ wait=r; });
+        closed=untilClosed(['onRewardedVideoAdDismissed','onRewardedVideoAdFailedToShow'],()=>wait());
+        await call('showRewardVideoAd',{adId:id});   /* 보상 시점에 resolve 된다. 광고 화면은 아직 떠 있으므로 닫힐 때까지 더 기다린다 */
+        await gone; end('reward');
+      }catch(e){ if(closed) closed(); end(e&&e.code==='REWARDED_AD_CANCELLED'?'cancel':'fail'); }
     })();
   }
-  /* 전면 광고: 광고가 닫히면(또는 못 띄우면 바로) then()을 실행한다. 게임이 멈추는 일은 없다. */
+  /* 전면 광고: 준비돼 있고 최소 간격이 지났을 때만 띄우고, 닫힌 뒤에 then()을 한 번만 실행한다 */
   function showInterstitial(then){
-    const go=()=>{ try{ then(); }catch(e){} };
-    if(busy){ go(); return; }
-    if(!native){ busy=true; mock('inter').then(()=>{ busy=false; go(); }); return; }
-    busy=true;
-    let done=false,off=null,guard=null,fallback=null;
-    const finish=()=>{ if(done) return; done=true; clearTimeout(guard); clearTimeout(fallback); if(off) off(); busy=false; try{ Snd.resume(); }catch(e){} go(); };
-    off=onNativeEvent('interstitialAdDismissed',finish);
-    guard=setTimeout(finish,45000);
-    (async()=>{
-      try{
-        if(!interReady){ await timed(call('prepareInterstitial',testOpts(cfg.INTERSTITIAL_UNIT_ID)),6000); interReady=true; }
-        interReady=false;
-        await call('showInterstitial',{adId:cfg.INTERSTITIAL_UNIT_ID});
-        /* showInterstitial 은 광고가 뜬 직후 resolve 된다. 닫힘 이벤트를 받으면 바로, 못 받아도 3초 뒤 전환 */
-        fallback=setTimeout(finish,3000);
-      }catch(e){ finish(); }
-    })();
+    if(busy) return;
+    const skip=now()-lastFull<MIN_GAP||(native&&!ready('inter'));
+    if(skip){ try{ then(); }catch(e){} preload('inter'); return; }
+    busy=true; let done=false;
+    const finish=()=>{ if(done) return; done=true; busy=false; lastFull=now(); try{ Snd.resume(); }catch(e){} try{ then(); }catch(e){} preload('inter'); };
+    if(!native){ mock('inter').then(finish); return; }
+    const id=slots.inter.id; slots.inter.id=null;
+    const stop=untilClosed(['interstitialAdDismissed','interstitialAdFailedToShow'],finish);
+    Promise.resolve(call('showInterstitial',{adId:id})).catch(()=>stop());
   }
-  return { init, preloadReward, preloadInterstitial, showReward, showInterstitial, isBusy:()=>busy, isNative:()=>native };
+  return { init, preloadReward:()=>preload('reward'), preloadInterstitial:()=>preload('inter'), showReward, showInterstitial, privacyOptions, syncPrivacy, isBusy:()=>busy, isNative:()=>native };
 })();
 
 /* ───────── 지형 ───────── */
@@ -1162,7 +1189,8 @@ function setLang(){
   for(const e of $$('[data-i]')) e.textContent=L[e.dataset.i];
   let i=0; $('#logo').innerHTML=L.logo.map((q,k)=>'<b>'+[...q].map(c=>'<span class="'+'ab'[k]+'" style="--i:'+(i++)+'">'+c+'</span>').join('')+'</b>').join(''); $('#logo').setAttribute('aria-label',document.title);
   $('#howL').innerHTML=L.how.map(q=>'<li>'+q+'</li>').join(''); $('#bLang').textContent=LG==='en'?'한국어':'English'; $('#bLang').lang=LG==='en'?'ko':'en';
-  $('#weap').innerHTML=WKEYS.map(k=>'<button class="wb" id="w_'+k+'" data-w="'+k+'" role="radio"><svg viewBox="0 0 24 24">'+ICON[k]+'</svg>'+L.w[k][0]+'<i></i></button>').join('')+'<button class="adb" id="bReward" type="button" aria-label="'+L.adAria+'"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4" fill="#2b1d3a"/><path d="M10 8.5v7l6-3.5z" fill="#3fd9bb"/></svg>'+L.adLabel+'<b>+1</b></button>';
+  $('#weap').innerHTML=WKEYS.map(k=>'<button class="wb" id="w_'+k+'" data-w="'+k+'" role="radio"><svg viewBox="0 0 24 24">'+ICON[k]+'</svg>'+L.w[k][0]+'<i></i></button>').join('');
+  $('#bReward').setAttribute('aria-label',L.adAria); $('#adLb').textContent=L.adLabel;
   const am=$('#adMock'); if(am) am.setAttribute('aria-label',L.adMockTag);
   $('#bFire').textContent=LG==='en'?'FIRE':'발사'; $('#bJ').textContent=LG==='en'?'Jump':'점프';
   const aria={bL:['Walk left','왼쪽으로 걷기'],bR:['Walk right','오른쪽으로 걷기'],bPause:['Pause','일시정지'],bZoom:['Show whole map','전체 지도 보기'],pTrack:['Power','파워'],pMinus:['Less power','파워 줄이기'],pPlus:['More power','파워 올리기'],game:['Game view','게임 화면']}; for(const k in aria) $('#'+k).setAttribute('aria-label',aria[k][LG==='en'?0:1]);
@@ -1193,11 +1221,12 @@ function bind(){
   tap('#pRestart',()=>newGame());
   tap('#pHome',()=>goTitle());
   tap('#oAgain',()=>Ads.showInterstitial(()=>newGame()));
-  tap('#oHome',()=>Ads.showInterstitial(()=>goTitle()));
+  tap('#oHome',()=>{ if(!Ads.isBusy()) goTitle(); });
+  tap('#bPrivOpt',()=>Ads.privacyOptions());
   tap('#bPause',()=>setPause(true));
   tap('#bZoom',b=>{ S.zoomOut=!S.zoomOut; b.setAttribute('aria-pressed',S.zoomOut); });
   dele('#weap','.wb',b=>{ const tm=S.teams[S.cur],k=b.dataset.w; if(S.phase==='aim'&&!isAI()&&tm.ammo[k]>0){ tm.weapon=k; S.tip={s:t('w')[k][0]+': '+t('w')[k][1],t:3}; } });
-  $('#weap').addEventListener('click',e=>{ const b=e.target.closest('#bReward'); if(b&&!b.disabled){ Snd.init(); Snd.click(); askReward(); } });
+  tap('#bReward',()=>askReward());
   tap('#bFire',()=>fire());
   const canAim=()=>S.phase==='aim'&&!isAI()&&!S.paused&&S.active;
   const setPow=v=>{ if(canAim()) S.active.pow=clamp(Math.round(v*100)/100,.05,1); };
@@ -1237,6 +1266,16 @@ function bind(){
   addEventListener('blur',()=>{ for(const k in inp) inp[k]=false; });
 }
 
+/* 안드로이드 뒤로 가기: 열린 창 닫기 → 일시정지/계속 → 첫 화면 → 앱 내리기 */
+function goBack(){
+  if(Ads.isBusy()) return;
+  for(const q of ['#hats','#stages']) if(!$(q).classList.contains('hidden')){ $(q).classList.add('hidden'); return; }
+  if(S.phase==='title'){ try{ window.Capacitor.nativePromise('App','minimizeApp',{}).catch(()=>{}); }catch(e){} }
+  else if(S.phase==='over'){ if(S.overShown) goTitle(); }
+  else setPause(!S.paused);
+}
+function bindBack(){ const c=window.Capacitor; if(!Ads.isNative()||typeof c.nativeCallback!=='function') return; try{ c.nativeCallback('App','addListener',{eventName:'backButton'},goBack); }catch(e){} }
+
 /* ───────── 시작 ───────── */
 let last=0,acc=0;
 function frame(now){
@@ -1250,7 +1289,7 @@ function start(d){
   try{ applyOpts(JSON.parse(localStorage.getItem('kkumteul-opts')||'null')); }catch(e){}
   try{ applyProg(JSON.parse(localStorage.getItem('kkumteul-prog')||'null')); }catch(e){}
   if(d&&d.o) applyOpts(d.o); if(d&&d.p) applyProg(d.p);
-  setLang(); bind(); resize();
+  setLang(); bind(); bindBack(); resize(); Ads.init();
   const seed=(Math.random()*2**31)|0; genTerrain(seed,Math.floor(Math.random()*4)); placeWorms(mulberry32(seed+7)); S.teams=[];
   if(document.fonts&&document.fonts.load){ document.fonts.load('20px "Bagel Fat One"','꿈틀대포 0123456789'); document.fonts.load('16px "Jua"','바람 힘'); }
   if(location.hash==='#test') window.KK={prog,STAGES,HATS,openStages,openHats,showOver,dropCrate,setSync:v=>SYNC=v,S,V,cam,newGame,update,fire,planShot,STEP,WEAPONS,solid,surfaceY,walk,jump,stepWorm,Ads,askReward};
